@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pvlmtube-v1';
+const CACHE_NAME = 'pvlmtube-v2';
 const urlsToCache = [
     '/',
     '/static/manifest.json'
@@ -25,11 +25,14 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('fetch', event => {
+    if (event.request.method !== 'GET') return;
     event.respondWith(
-        caches.match(event.request)
+        fetch(event.request)
             .then(response => {
-                if (response) return response;
-                return fetch(event.request);
+                const clone = response.clone();
+                caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
+                return response;
             })
+            .catch(() => caches.match(event.request))
     );
 });
