@@ -1,0 +1,31 @@
+{
+  "name": "pvlmytdl",
+  "version": "1.1.4",
+  "description": "PVLM YouTube Downloader — local web UI powered by yt-dlp and Flask",
+  "main": "bin/cli.js",
+  "bin": {
+    "pvlmytdl": "bin/cli.js"
+  },
+  "files": [
+    "bin/",
+    "tui.py",
+    "app.py",
+    "templates/",
+    "static/",
+    "requirements.txt",
+    "README.md"
+  ],
+  "keywords": [
+    "youtube",
+    "downloader",
+    "yt-dlp",
+    "mp3",
+    "mp4",
+    "pvlm"
+  ],
+  "author": "Prince Vic Lacson Mayordo",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}

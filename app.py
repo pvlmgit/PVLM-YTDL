@@ -30,8 +30,17 @@ if IS_SERVER:
     VIDEO_DIR = "/tmp/PVLM YouTube Downloader/Video"
     MUSIC_DIR = "/tmp/PVLM YouTube Downloader/Music"
 else:
-    # Local: use user's Downloads folder
+    # Local: use user's Downloads folder (or /sdcard/Download on Termux/Android)
     DOWNLOADS_ROOT = os.path.join(os.path.expanduser("~"), "Downloads")
+    if os.path.exists("/data/data/com.termux") or os.environ.get("TERMUX_VERSION"):
+        for candidate in (
+            "/sdcard/Download",
+            "/storage/emulated/0/Download",
+            os.path.expanduser("~/storage/downloads"),
+        ):
+            if os.path.isdir(candidate):
+                DOWNLOADS_ROOT = candidate
+                break
     VIDEO_DIR = os.path.join(DOWNLOADS_ROOT, "PVLM YouTube Downloader", "Video")
     MUSIC_DIR = os.path.join(DOWNLOADS_ROOT, "PVLM YouTube Downloader", "Music")
 
@@ -133,10 +142,10 @@ COOKIE_FILE = os.path.join(os.path.dirname(__file__), "cookies.txt")
 
 
 def _make_ydl(opts):
-    """Create YoutubeDL instance with Node.js runtime, falling back if unsupported."""
+    """Create YoutubeDL instance with Node.js runtime + EJS solver, falling back if unsupported."""
     import yt_dlp
     try:
-        return yt_dlp.YoutubeDL({**opts, "js_runtimes": {"node": {}}})
+        return yt_dlp.YoutubeDL({**opts, "js_runtimes": {"node": {}}, "remote_components": ["ejs:github"]})
     except (ValueError, TypeError):
         return yt_dlp.YoutubeDL(opts)
 
@@ -189,15 +198,15 @@ def get_ydl_opts(mode, quality, audio_format, is_playlist=False):
 
     if mode == "video":
         quality_map = {
-            "best": "bestvideo+bestaudio/best",
-            "720": "bestvideo[height<=720]+bestaudio/best[height<=720]",
-            "480": "bestvideo[height<=480]+bestaudio/best[height<=480]",
-            "360": "bestvideo[height<=360]+bestaudio/best[height<=360]",
+            "1080": "bestvideo[height<=1080][ext=mp4][protocol^=http]+bestaudio[ext=m4a][protocol^=http]/bestvideo[height<=1080][protocol^=http]+bestaudio[protocol^=http]/best[height<=1080]",
+            "720": "bestvideo[height<=720][ext=mp4][protocol^=http]+bestaudio[ext=m4a][protocol^=http]/bestvideo[height<=720][protocol^=http]+bestaudio[protocol^=http]/best[height<=720]",
+            "480": "bestvideo[height<=480][ext=mp4][protocol^=http]+bestaudio[ext=m4a][protocol^=http]/bestvideo[height<=480][protocol^=http]+bestaudio[protocol^=http]/best[height<=480]",
+            "360": "bestvideo[height<=360][ext=mp4][protocol^=http]+bestaudio[ext=m4a][protocol^=http]/bestvideo[height<=360][protocol^=http]+bestaudio[protocol^=http]/best[height<=360]",
         }
-        opts["format"] = quality_map.get(quality, "bestvideo+bestaudio/best")
+        opts["format"] = quality_map.get(quality, quality_map["720"])
         opts["merge_output_format"] = "mp4"
     else:
-        opts["format"] = "bestaudio/best"
+        opts["format"] = "bestaudio[protocol^=http]/bestaudio/best"
         opts["postprocessors"] = [
             {
                 "key": "FFmpegExtractAudio",
@@ -597,6 +606,9 @@ if __name__ == "__main__":
 
     local_ip = get_local_ip()
 
+    port = int(os.environ.get("PVLM_PORT", "5000"))
+    no_open = os.environ.get("PVLM_NO_OPEN") == "1"
+
     print()
     print("  ================================================")
     print("   PVLM YouTube Downloader")
@@ -605,13 +617,13 @@ if __name__ == "__main__":
     print(f"   Video: {VIDEO_DIR}")
     print(f"   Music: {MUSIC_DIR}")
     print()
-    print("   Local:   http://localhost:5000")
-    print(f"   Network: http://{local_ip}:5000")
+    print(f"   Local:   http://localhost:{port}")
+    print(f"   Network: http://{local_ip}:{port}")
     print("  ================================================")
     print()
-    print("   Opening browser...")
 
-    # Auto-open browser after short delay
-    threading.Timer(1.5, lambda: webbrowser.open("http://localhost:5000")).start()
+    if not no_open:
+        print("   Opening browser...")
+        threading.Timer(1.5, lambda: webbrowser.open(f"http://localhost:{port}")).start()
 
-    app.run(debug=False, host='0.0.0.0', port=5000)
+    app.run(debug=False, host='0.0.0.0', port=port)

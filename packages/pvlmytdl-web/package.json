@@ -1,0 +1,27 @@
+{
+  "name": "pvlmytdl-web",
+  "version": "1.1.4",
+  "description": "PVLM YouTube Downloader — Web UI launcher (runs pvlmytdl --web)",
+  "main": "bin/cli.js",
+  "bin": {
+    "pvlmytdl-web": "bin/cli.js"
+  },
+  "files": [
+    "bin/"
+  ],
+  "dependencies": {
+    "pvlmytdl": "^1.1.4"
+  },
+  "keywords": [
+    "youtube",
+    "downloader",
+    "yt-dlp",
+    "web",
+    "pvlm"
+  ],
+  "author": "Prince Vic Lacson Mayordo",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}
