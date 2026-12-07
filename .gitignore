@@ -7,3 +7,4 @@ node_modules/
 downloads/
 download_history.json
 .mimocode/
+.wrangler/
