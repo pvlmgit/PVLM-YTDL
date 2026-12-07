@@ -3,6 +3,9 @@
   "version": "1.1.4",
   "description": "PVLM YouTube Downloader — local web UI powered by yt-dlp and Flask",
   "main": "bin/cli.js",
+  "scripts": {
+    "deploy:site": "wrangler pages deploy website --project-name pvlm-ytdl --branch main --commit-dirty=true"
+  },
   "bin": {
     "pvlmytdl": "bin/cli.js"
   },
